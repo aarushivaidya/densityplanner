@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Robotics Project Findings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f1a;
+      --surface: #161928;
+      --surface2: #1e2235;
+      --border: rgba(255,255,255,0.08);
+      --cyan: #00e5ff;
+      --cyan-dim: rgba(0,229,255,0.12);
+      --pink: #ff4d8d;
+      --pink-dim: rgba(255,77,141,0.12);
+      --yellow: #ffd23f;
+      --yellow-dim: rgba(255,210,63,0.12);
+      --green: #39ff88;
+      --green-dim: rgba(57,255,136,0.12);
+      --text: #eef0ff;
+      --text-muted: #8890b0;
+      --font: 'Space Grotesk', sans-serif;
+      --mono: 'Space Mono', monospace;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID LINES BG ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    * { position: relative; z-index: 1; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--cyan-dim);
+      border: 1px solid rgba(0,229,255,0.3);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      max-width: 700px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .hero h1 span {
+      color: var(--cyan);
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 3rem;
+    }
+    .hero-meta span { display: flex; align-items: center; gap: 0.4rem; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); display: inline-block; }
+
+    .scroll-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .scroll-arrow { font-size: 1.2rem; color: var(--cyan); }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    /* ── SECTION LAYOUT ── */
+    section {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.75rem;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+      cursor: default;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0,229,255,0.4);
+    }
+    .stat-card:nth-child(2) { border-top: 3px solid var(--pink); }
+    .stat-card:nth-child(2):hover { border-color: rgba(255,77,141,0.4); }
+    .stat-card:nth-child(3) { border-top: 3px solid var(--yellow); }
+    .stat-card:nth-child(3):hover { border-color: rgba(255,210,63,0.4); }
+    .stat-card:nth-child(4) { border-top: 3px solid var(--green); }
+    .stat-card:nth-child(4):hover { border-color: rgba(57,255,136,0.4); }
+    .stat-card:nth-child(1) { border-top: 3px solid var(--cyan); }
+
+    .stat-num {
+      font-size: 2.8rem;
+      font-weight: 700;
+      font-family: var(--mono);
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .stat-card:nth-child(1) .stat-num { color: var(--cyan); }
+    .stat-card:nth-child(2) .stat-num { color: var(--pink); }
+    .stat-card:nth-child(3) .stat-num { color: var(--yellow); }
+    .stat-card:nth-child(4) .stat-num { color: var(--green); }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── TIMELINE ── */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--cyan), var(--pink));
+      border-radius: 2px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+    .timeline-item:last-child { margin-bottom: 0; }
+    .timeline-dot {
+      position: absolute;
+      left: -1.8rem;
+      top: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg);
+    }
+    .timeline-item:nth-child(2) .timeline-dot { background: var(--pink); }
+    .timeline-item:nth-child(3) .timeline-dot { background: var(--yellow); }
+    .timeline-item:nth-child(4) .timeline-dot { background: var(--green); }
+    .timeline-item:nth-child(5) .timeline-dot { background: var(--cyan); }
+
+    .timeline-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+    .timeline-item h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .timeline-item p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.5rem 1.1rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: rgba(0,229,255,0.3); color: var(--text); }
+    .tab-btn.active {
+      background: var(--cyan-dim);
+      border-color: rgba(0,229,255,0.4);
+      color: var(--cyan);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── BAR CHART ── */
+    .bar-chart { display: flex; flex-direction: column; gap: 0.8rem; }
+    .bar-row { display: flex; align-items: center; gap: 1rem; }
+    .bar-name { font-size: 0.82rem; color: var(--text-muted); min-width: 110px; text-align: right; }
+    .bar-track { flex: 1; height: 10px; background: var(--surface2); border-radius: 100px; overflow: hidden; }
+    .bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      width: 0%;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    }
+    .bar-val { font-family: var(--mono); font-size: 0.8rem; min-width: 40px; }
+
+    /* ── FINDINGS ACCORDION ── */
+    .accordion { display: flex; flex-direction: column; gap: 0.75rem; }
+    .accordion-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .accordion-item:hover { border-color: rgba(0,229,255,0.3); }
+    .accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .accordion-title { font-size: 0.95rem; font-weight: 600; }
+    .accordion-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: transform 0.25s;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .accordion-item.open .accordion-icon { transform: rotate(45deg); }
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s;
+    }
+    .accordion-item.open .accordion-body { max-height: 300px; }
+    .accordion-body-inner {
+      padding: 0 1.25rem 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ── FIGURE AREA ── */
+    .figure-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .figure-placeholder {
+      background: var(--surface2);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+      margin: 1rem;
+    }
+    .figure-placeholder:hover { border-color: rgba(0,229,255,0.4); color: var(--cyan); }
+    .figure-placeholder .fig-icon { font-size: 2rem; }
+    .fig-caption {
+      padding: 0.9rem 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+    .fig-caption strong { color: var(--cyan); }
+
+    /* ── CONCLUSION HIGHLIGHT ── */
+    .conclusion-box {
+      background: var(--cyan-dim);
+      border: 1px solid rgba(0,229,255,0.25);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+    }
+    .conclusion-box .big-quote {
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    .conclusion-box .big-quote em { color: var(--cyan); font-style: normal; }
+    .conclusion-box p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* ── TEAM / ACKNOWLEDGEMENTS ── */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ── REFERENCES ── */
+    .ref-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+    .ref-list li {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .ref-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border-radius: 6px;
+      padding: 0.2rem 0.5rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .ref-list li p { font-size: 0.88rem; color: var(--text-muted); margin: 0; }
+    .ref-list li a { color: var(--cyan); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ── PROGRESS BAR AT TOP ── */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(to right, var(--cyan), var(--pink));
+      z-index: 1000;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* ── NAV DOTS ── */
+    #nav-dots {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+    }
+    .nav-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .nav-dot.active { background: var(--cyan); transform: scale(1.4); }
+    .nav-dot:hover { background: rgba(0,229,255,0.5); }
+
+    @media (max-width: 600px) {
+      section { padding: 3.5rem 1.25rem; }
+      #nav-dots { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .bar-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress-bar"></div>
+
+  <!-- Side nav dots -->
+  <div id="nav-dots">
+    <div class="nav-dot active" data-target="hero" title="Home"></div>
+    <div class="nav-dot" data-target="overview" title="Overview"></div>
+    <div class="nav-dot" data-target="methods" title="Methods"></div>
+    <div class="nav-dot" data-target="results" title="Results"></div>
+    <div class="nav-dot" data-target="discussion" title="Discussion"></div>
+    <div class="nav-dot" data-target="references" title="References"></div>
+  </div>
+
+  <!-- ═══════ HERO ═══════ -->
+  <section class="hero" id="hero" style="padding-top:0; padding-bottom:0;">
+    <h1>Vision-Based Safe Navigation of a <span>6-DOF UFactory Robotic Manipulator</span> Using a Density-Based Planner</h1>
+    <p class="hero-sub">Density based planner using robotic manipulation</p>
+    <div class="hero-meta">
+      <span><span class="dot"></span> Aarushi Vaidya</span>
+      <span><span class="dot"></span> June 2026</span>
+    </div>
+    <div class="scroll-hint">
+      <span>scroll to explore</span>
+      <span class="scroll-arrow">↓</span>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══════ OVERVIEW ═══════ -->
+  <section id="overview">
+    <p class="section-label">// 01 — overview</p>
+    <h2>What's the big idea?</h2>
+    <p class="lead">Briefly explain the problem you were trying to solve and why it matters. Keep it conversational — imagine explaining it to a friend.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num">94%</div>
+        <div class="stat-label">Accuracy rate on<br>test trials</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">12s</div>
+        <div class="stat-label">Average task<br>completion time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">3×</div>
+        <div class="stat-label">Faster than<br>previous design</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Total test<br>runs completed</div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--cyan); border-radius: 0 var(--radius) var(--radius) 0;">
+      <p style="font-size:1rem; color: var(--text); line-height:1.7;">
+        💡 <strong>Abstract:</strong> Replace this with a 2–3 sentence summary. What did you build, how did you test it, and what did you find?
+        This box is eye-catching — great for readers who want the gist before diving deeper.
+      </p>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══════ METHODS ═══════ -->
+  <section id="methods">
+    <p class="section-label">// 02 — methods</p>
+    <h2>How did you do it?</h2>
+    <p class="lead">Walk through your process. What did you build, how did you test it, and what tools did you use?</p>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <p class="timeline-tag">STEP 01 · Week 1–2</p>
+        <h3>Define the problem</h3>
+        <p>What challenge were you tackling? Why does it need a robot solution? Describe your research question here.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <p class="timeline-tag">STEP 02 · Week 3–5</p>
+        <h3>Design & build</h3>
+        <p>What components did you use? What design decisions did you make, and why? Mention hardware, sensors, software.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <p class="timeline-tag">STEP 03 · Week 6–7</p>
+        <h3>Program & calibrate</h3>
+        <p>How did you write the code and tune the system? What language/framework? Any challenges you ran into?</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <p class="timeline-tag">STEP 04 · Week 8–9</p>
+        <h3>Run experiments</h3>
+        <p>Describe your testing setup. How many trials? What variables did you control? How did you measure success?</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <p class="timeline-tag">STEP 05 · Week 10</p>
+        <h3>Analyze & report</h3>
+        <p>How did you analyze the data? What tools did you use (spreadsheets, code, etc.)? This is where results came from.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══════ RESULTS ═══════ -->
+  <section id="results">
+    <p class="section-label">// 03 — results</p>
+    <h2>What did you find?</h2>
+    <p class="lead">Show off your data. Use the tabs to organize different experiments or metrics.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-chart">Performance</button>
+      <button class="tab-btn" data-tab="tab-figures">Figures</button>
+      <button class="tab-btn" data-tab="tab-findings">Key Findings</button>
+    </div>
+
+    <!-- Tab 1: Bar chart -->
+    <div class="tab-panel active" id="tab-chart">
+      <div class="card">
+        <p style="font-size:0.8rem; color: var(--text-muted); margin-bottom:1.25rem; font-family: var(--mono);">Performance comparison — your robot vs. baseline</p>
+        <div class="bar-chart" id="bar-chart">
+          <div class="bar-row">
+            <span class="bar-name">Trial 1</span>
+            <div class="bar-track"><div class="bar-fill" style="background: var(--cyan);" data-val="78"></div></div>
+            <span class="bar-val" style="color:var(--cyan)">78%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-name">Trial 2</span>
+            <div class="bar-track"><div class="bar-fill" style="background: var(--pink);" data-val="85"></div></div>
+            <span class="bar-val" style="color:var(--pink)">85%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-name">Trial 3</span>
+            <div class="bar-track"><div class="bar-fill" style="background: var(--yellow);" data-val="91"></div></div>
+            <span class="bar-val" style="color:var(--yellow)">91%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-name">Trial 4</span>
+            <div class="bar-track"><div class="bar-fill" style="background: var(--green);" data-val="94"></div></div>
+            <span class="bar-val" style="color:var(--green)">94%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-name">Baseline</span>
+            <div class="bar-track"><div class="bar-fill" style="background: var(--text-muted);" data-val="32"></div></div>
+            <span class="bar-val" style="color:var(--text-muted)">32%</span>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:1.25rem;">Replace these values with your actual trial data. The bars animate when the page loads.</p>
+      </div>
+    </div>
+
+    <!-- Tab 2: Figures -->
+    <div class="tab-panel" id="tab-figures">
+      <div class="figure-box">
+        <div class="figure-placeholder" onclick="this.innerHTML='<span style=\'color:var(--text-muted)\'>Replace this div with an &lt;img&gt; tag pointing to your photo or diagram</span>'">
+          <span class="fig-icon">📸</span>
+          <span>Click to see tip · replace with &lt;img src="your-photo.jpg"/&gt;</span>
+        </div>
+        <p class="fig-caption"><strong>Figure 1.</strong> Add your caption here — describe what the image shows and highlight the key thing to notice.</p>
+      </div>
+      <div class="figure-box" style="margin-top:1rem">
+        <div class="figure-placeholder">
+          <span class="fig-icon">📊</span>
+          <span>Add a second figure — chart, diagram, or photo</span>
+        </div>
+        <p class="fig-caption"><strong>Figure 2.</strong> Caption for your second figure goes here.</p>
+      </div>
+    </div>
+
+    <!-- Tab 3: Key Findings -->
+    <div class="tab-panel" id="tab-findings">
+      <div class="accordion">
+        <div class="accordion-item open">
+          <div class="accordion-header">
+            <span class="accordion-title">🎯 Finding 1 — Describe your main result</span>
+            <span class="accordion-icon">+</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              Expand on this finding in 2–3 sentences. What did you observe? What data supports it? Why is it significant for your project's goals?
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span class="accordion-title">⚡ Finding 2 — Another key result</span>
+            <span class="accordion-icon">+</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              Fill in your second key finding. Maybe this relates to speed, efficiency, accuracy, or an unexpected outcome you discovered during testing.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span class="accordion-title">🔬 Finding 3 — A surprising discovery</span>
+            <span class="accordion-icon">+</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              Did anything unexpected happen? Surprises make great findings — explain what you expected vs. what actually happened, and what it means.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span class="accordion-title">🛑 Limitation — What didn't work perfectly</span>
+            <span class="accordion-icon">+</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              Being honest about limitations shows scientific maturity. What constraints did you have? What would you do differently with more time or resources?
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══════ DISCUSSION ═══════ -->
+  <section id="discussion">
+    <p class="section-label">// 04 — discussion</p>
+    <h2>What does it all mean?</h2>
+    <p class="lead">Connect your results to the bigger picture. Why do your findings matter?</p>
+
+    <div class="conclusion-box" style="margin-bottom:2rem">
+      <p class="big-quote">"Replace this with your most compelling takeaway — the one sentence that captures <em>why your project matters</em>."</p>
+      <p>— Your Name, [Project Name], 2026</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1rem;">
+      <div class="card">
+        <p style="font-size:0.75rem; color:var(--pink); font-family:var(--mono); margin-bottom:0.6rem; letter-spacing:0.1em; text-transform:uppercase;">What it means</p>
+        <p style="font-size:0.92rem; color:var(--text-muted);">Interpret your key result. How does it answer your original question? What broader conclusion can you draw?</p>
+      </div>
+      <div class="card">
+        <p style="font-size:0.75rem; color:var(--yellow); font-family:var(--mono); margin-bottom:0.6rem; letter-spacing:0.1em; text-transform:uppercase;">Real world impact</p>
+        <p style="font-size:0.92rem; color:var(--text-muted);">How could someone actually use this? What problem does it solve? Who would benefit from this work?</p>
+      </div>
+      <div class="card">
+        <p style="font-size:0.75rem; color:var(--green); font-family:var(--mono); margin-bottom:0.6rem; letter-spacing:0.1em; text-transform:uppercase;">Next steps</p>
+        <p style="font-size:0.92rem; color:var(--text-muted);">What would you improve or explore next? What questions does your research open up for future projects?</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;">
+      <p style="font-size:0.75rem; color:var(--text-muted); font-family:var(--mono); margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.1em;">Acknowledgements</p>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.75rem;">Thank the people who helped you — mentors, teachers, teammates, or anyone who lent equipment or advice.</p>
+      <div class="chips">
+        <span class="chip">🏫 Your School Name</span>
+        <span class="chip">👩‍🏫 Your Teacher / Mentor</span>
+        <span class="chip">🤝 Teammate Name</span>
+        <span class="chip">🔧 Robotics Club</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ═══════ REFERENCES ═══════ -->
+  <section id="references">
+    <p class="section-label">// 05 — references</p>
+    <h2>Sources</h2>
+    <p class="lead" style="margin-bottom:1.5rem">List any papers, books, or websites you referenced in your research.</p>
+
+    <ul class="ref-list">
+      <li>
+        <span class="ref-num">[1]</span>
+        <p>Author, A. (2024). Title of the article or book. <em>Journal or Publisher</em>. <a href="#">https://doi.org/xxx</a></p>
+      </li>
+      <li>
+        <span class="ref-num">[2]</span>
+        <p>Author, B., & Author, C. (2023). Another source you used. <em>Conference or Journal Name</em>, 12(3), 45–60. <a href="#">Link</a></p>
+      </li>
+      <li>
+        <span class="ref-num">[3]</span>
+        <p>Organization Name. (2025). <em>Title of webpage or documentation.</em> Retrieved from <a href="#">https://example.com</a></p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ═══════ FOOTER ═══════ -->
+  <footer>
+    <p>Built by <strong style="color:var(--cyan)">Your Name</strong> · [Your School] · June 2026</p>
+    <p style="margin-top:0.4rem; font-size:0.75rem;">Made for [Science Fair / Class Name / Competition Name]</p>
+  </footer>
+
+  <script>
+    // Progress bar
+    window.addEventListener('scroll', () => {
+      const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    });
+
+    // Nav dots
+    const sections = ['hero','overview','methods','results','discussion','references'];
+    const dots = document.querySelectorAll('.nav-dot');
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        document.getElementById(sections[i]).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const idx = sections.indexOf(e.target.id);
+          dots.forEach(d => d.classList.remove('active'));
+          if (idx >= 0) dots[idx].classList.add('active');
+        }
+      });
+    }, { threshold: 0.4 });
+    sections.forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+
+    // Animate bars when visible
+    const barObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.bar-fill').forEach(bar => {
+            bar.style.width = bar.dataset.val + '%';
+          });
+          barObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    const barChart = document.getElementById('bar-chart');
+    if (barChart) barObserver.observe(barChart);
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Accordion
+    document.querySelectorAll('.accordion-header').forEach(header => {
+      header.addEventListener('click', () => {
+        const item = header.parentElement;
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+  </script>
+
+</body>
+</html>
